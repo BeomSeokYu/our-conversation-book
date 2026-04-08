@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Draft {
+  id               String   @id @default(cuid())
+  title            String
+  summary          String?
+  sourceType       String   @default("kakao_txt")
+  sourceFileName   String?
+  format           String?
+  rawSourceId      String?
+  status           String   @default("processing")
+  phase            String   @default("planning")
+  progress         Int      @default(0)
+  productCode      String?
+  productName      String?
+  bookUid          String?  @unique
+  pageCount        Int?
+  minimumPageCount Int?
+  canOrder         Boolean?
+  lockedAt         DateTime?
+  errorMessage     String?
+  previewPayload   Json?
+  resultPayload    Json?
+  coverImage       String?
+  customerId       String?
+  guestSessionId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  customer         CustomerAccount? @relation(fields: [customerId], references: [id])
+  guestSession     GuestSession? @relation(fields: [guestSessionId], references: [id])
+  orders           BookOrder[]
+}
+
+model RawSource {
+  id               String           @id @default(cuid())
+  provider         String
+  format           String
+  originKind       String
+  originalFilename String
+  sourcePath       String?
+  checksumSha256   String
+  content          String
+  metadata         Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  parsedArtifacts  ParsedArtifact[]
+}
+
+model ParsedArtifact {
+  id            String    @id @default(cuid())
+  rawSourceId   String
+  artifactType  String
+  schemaVersion Int       @default(1)
+  messageCount  Int
+  payload       Json
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  rawSource     RawSource @relation(fields: [rawSourceId], references: [id], onDelete: Cascade)
+
+  @@index([rawSourceId])
+  @@unique([rawSourceId, artifactType])
+}
+
+model CustomerAccount {
+  id              String           @id @default(cuid())
+  email           String           @unique
+  nickname        String?
+  passwordHash    String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  refreshSessions RefreshSession[]
+  drafts          Draft[]
+  orders          BookOrder[]
+}
+
+model RefreshSession {
+  id               String           @id @default(cuid())
+  customerId       String
+  refreshTokenHash String           @unique
+  tokenFamily      String
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  replacedById     String?          @unique
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  lastUsedAt       DateTime?
+  userAgent        String?
+  ip               String?
+  customer         CustomerAccount  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  replacedBy       RefreshSession?  @relation("RefreshSessionChain", fields: [replacedById], references: [id])
+  replaces         RefreshSession?  @relation("RefreshSessionChain")
+
+  @@index([customerId])
+  @@index([tokenFamily])
+  @@index([expiresAt])
+}
+
+model GuestSession {
+  id         String      @id @default(cuid())
+  browserKey String      @unique
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  drafts     Draft[]
+  orders     BookOrder[]
+}
+
+model BookOrder {
+  id             String           @id @default(cuid())
+  orderUid       String?          @unique
+  orderNumber    String           @unique
+  lookupCodeHash String?
+  status         String           @default("pending")
+  rawStatusCode  Int?
+  rawStatusKey   String?
+  rawStatusDisplay String?
+  placedAt       DateTime?
+  paidAt         DateTime?
+  nextStep       String?
+  totalAmount    Int?
+  recipientName  String?
+  recipientPhone String?
+  postalCode     String?
+  address1       String?
+  address2       String?
+  shippingMemo   String?
+  canCancel      Boolean?
+  canPatchShipping Boolean?
+  trackingNumber String?
+  trackingCarrier String?
+  cancelledAt    DateTime?
+  cancelReason   String?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  lastWebhookEvent String?
+  lastWebhookReceivedAt DateTime?
+  lastWebhookPayload Json?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  draftId        String?
+  customerId     String?
+  guestSessionId String?
+  draft          Draft?           @relation(fields: [draftId], references: [id])
+  customer       CustomerAccount? @relation(fields: [customerId], references: [id])
+  guestSession   GuestSession?    @relation(fields: [guestSessionId], references: [id])
+}
+
+model BookOrderWebhookEvent {
+  id          String   @id @default(cuid())
+  orderUid    String
+  eventType   String
+  statusKey   String?
+  payload     Json
+  receivedAt  DateTime @default(now())
+
+  @@index([orderUid])
+  @@index([eventType])
+}

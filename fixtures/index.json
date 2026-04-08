@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "txt-only",
+      "label": "TXT only demo",
+      "mode": "txt-only",
+      "description": "Synthetic Kakao chat export for a text-first memoir demo without uploaded photos.",
+      "chatTxt": "fixtures/kakao/txt-only/chat.txt",
+      "photos": [],
+      "mockSummary": "fixtures/ai/txt-only/summary.json",
+      "mockPagePlan": "fixtures/ai/txt-only/page-plan.json"
+    },
+    {
+      "id": "txt-photo",
+      "label": "TXT + Photo demo",
+      "mode": "txt-plus-photo",
+      "description": "Synthetic Kakao chat export bundled with synthetic photo assets for a mixed editorial/photo memoir demo.",
+      "chatTxt": "fixtures/kakao/txt-photo/chat.txt",
+      "photos": [
+        "fixtures/photos/txt-photo/photo-01.svg",
+        "fixtures/photos/txt-photo/photo-02.svg"
+      ],
+      "mockSummary": "fixtures/ai/txt-photo/summary.json",
+      "mockPagePlan": "fixtures/ai/txt-photo/page-plan.json"
+    }
+  ]
+}

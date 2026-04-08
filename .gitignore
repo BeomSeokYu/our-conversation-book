@@ -1,0 +1,71 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+.next/
+dist/
+build/
+out/
+
+# Test and coverage artifacts
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+apps/web/storybook-static/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Cache and temp
+.turbo/
+.cache/
+.playwright-cli/
+output/
+tmp/
+temp/
+
+# Internal planning and agent tooling
+docs/internal/
+ref/
+.mcp.json
+.claude/settings.json
+.claude/tmp/
+.codex/tmp/
+.agents/tmp/
+.taskmaster/tmp/
+.taskmaster/state.local.json
+.taskmaster/locks/
+.taskmaster/tasks/task_*.md
+.taskmaster/tasks/tasks.ai.json
+.taskmaster/reports/
+taskmaster-update-cache.json
+
+# Python/other local tooling leftovers
+.venv/
+venv/
+__pycache__/
+.tmp-pdf-venv/
+logs
+dev-debug.log
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

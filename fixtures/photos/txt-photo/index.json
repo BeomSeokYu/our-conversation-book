@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "photos": [
+    {
+      "assetId": "txt-photo-photo-01",
+      "path": "fixtures/photos/txt-photo/photo-01.svg",
+      "photoDate": "2023-08-11"
+    },
+    {
+      "assetId": "txt-photo-photo-02",
+      "path": "fixtures/photos/txt-photo/photo-02.svg",
+      "photoDate": "2023-08-12"
+    }
+  ]
+}
